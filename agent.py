@@ -148,12 +148,16 @@ class Agent:
 
             # Run inference loop (may require multiple calls for tool use)
             while True:
-                response = self.client.messages.create(
-                    model="claude-sonnet-4-20250514",
-                    max_tokens=1024,
-                    messages=conversation,
-                    tools=self.anthropic_tools,
-                )
+                try:
+                    response = self.client.messages.create(
+                        model="claude-sonnet-4-20250514",
+                        max_tokens=1024,
+                        messages=conversation,
+                        tools=self.anthropic_tools,
+                    )
+                except anthropic.RateLimitError:
+                    print(f"\033[91mRate limit exceeded. Please wait a moment and try your message again.\033[0m")
+                    break  # Break out of inference loop to get new user input
 
                 # Build assistant message content
                 assistant_content = []
